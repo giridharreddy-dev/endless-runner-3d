@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Unity WebGL Player | %UNITY_WEB_NAME%</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <script src="TemplateData/UnityProgress.js"></script>
+    <script src="%UNITY_WEBGL_LOADER_URL%"></script>
+    <script>
+      (function () {
+        var lastTouchTime = 0;
+
+        function isCanvasTarget(target) {
+          return target && target.tagName === "CANVAS";
+        }
+
+        function onTouch(e) {
+          if (!isCanvasTarget(e.target)) {
+            return;
+          }
+          lastTouchTime = Date.now();
+          if ((e.type === "touchend" || e.type === "touchcancel") && e.cancelable) {
+            e.preventDefault();
+          }
+        }
+
+        function blockCompatibilityMouse(e) {
+          if (!isCanvasTarget(e.target)) {
+            return;
+          }
+          if (Date.now() - lastTouchTime < 800) {
+            if (e.cancelable) {
+              e.preventDefault();
+            }
+            e.stopPropagation();
+            e.stopImmediatePropagation();
+          }
+        }
+
+        window.addEventListener("touchstart", onTouch, { passive: false, capture: true });
+        window.addEventListener("touchmove", onTouch, { passive: false, capture: true });
+        window.addEventListener("touchend", onTouch, { passive: false, capture: true });
+        window.addEventListener("touchcancel", onTouch, { passive: false, capture: true });
+
+        var mouseEvents = ["mousedown", "mouseup", "mousemove", "click", "dblclick"];
+        for (var i = 0; i < mouseEvents.length; i++) {
+          window.addEventListener(mouseEvents[i], blockCompatibilityMouse, true);
+        }
+      })();
+    </script>
+    <script>
+      var gameInstance = UnityLoader.instantiate("gameContainer", "%UNITY_WEBGL_BUILD_URL%", {onProgress: UnityProgress});
+    </script>
+  </head>
+  <body>
+    <div class="webgl-content">
+      <div id="gameContainer"></div>
+    </div>
+  </body>
+</html>
