@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class SoundManager : MonoBehaviour
@@ -8,6 +9,7 @@ public class SoundManager : MonoBehaviour
     private static SoundManager instance;
     private static bool isMuted;
     private static bool initialized;
+    private static readonly Dictionary<string, AudioClip> clipCache = new Dictionary<string, AudioClip>();
 
     private AudioSource audioSource;
 
@@ -22,6 +24,42 @@ public class SoundManager : MonoBehaviour
         }
     }
 
+    void Awake()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        instance = this;
+        InitializeMuteState();
+        EnsureAudioSource();
+        DontDestroyOnLoad(gameObject);
+    }
+
+    void OnDestroy()
+    {
+        if (instance == this)
+        {
+            instance = null;
+        }
+    }
+
+    private void EnsureAudioSource()
+    {
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f;
+        audioSource.mute = isMuted;
+    }
+
     private static void InitializeMuteState()
     {
         if (initialized)
@@ -29,7 +67,14 @@ public class SoundManager : MonoBehaviour
             return;
         }
         initialized = true;
-        isMuted = PlayerPrefs.GetInt(MutePrefKey, 0) == 1;
+        try
+        {
+            isMuted = PlayerPrefs.GetInt(MutePrefKey, 0) == 1;
+        }
+        catch (Exception)
+        {
+            isMuted = false;
+        }
         AudioListener.volume = isMuted ? 0f : 1f;
     }
 
@@ -39,13 +84,14 @@ public class SoundManager : MonoBehaviour
         if (instance == null)
         {
             GameObject go = new GameObject("SoundManager");
-            instance = go.AddComponent<SoundManager>();
-            instance.audioSource = go.AddComponent<AudioSource>();
-            instance.audioSource.playOnAwake = false;
-            instance.audioSource.spatialBlend = 0f;
-            instance.audioSource.mute = isMuted;
-            DontDestroyOnLoad(go);
+            SoundManager sm = go.AddComponent<SoundManager>();
+            if (instance == null)
+            {
+                instance = sm;
+                DontDestroyOnLoad(go);
+            }
         }
+        instance.EnsureAudioSource();
         return instance;
     }
 
@@ -53,8 +99,15 @@ public class SoundManager : MonoBehaviour
     {
         InitializeMuteState();
         isMuted = muted;
-        PlayerPrefs.SetInt(MutePrefKey, isMuted ? 1 : 0);
-        PlayerPrefs.Save();
+        try
+        {
+            PlayerPrefs.SetInt(MutePrefKey, isMuted ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+        catch (Exception)
+        {
+            // Ignore storage errors in restricted WebGL browsing modes.
+        }
 
         AudioListener.volume = isMuted ? 0f : 1f;
         if (instance != null && instance.audioSource != null)
@@ -85,17 +138,17 @@ public class SoundManager : MonoBehaviour
         {
             return;
         }
-        EnsureInstance().audioSource.PlayOneShot(clip, volume);
+        EnsureInstance().audioSource.PlayOneShot(clip, Mathf.Clamp01(volume));
     }
 
     public static void PlayResource(string resourcePath, float volume = 1f)
     {
         InitializeMuteState();
-        if (isMuted)
+        if (isMuted || string.IsNullOrEmpty(resourcePath))
         {
             return;
         }
-        AudioClip clip = Resources.Load<AudioClip>(resourcePath);
+        AudioClip clip = LoadClip(null, resourcePath);
         Play(clip, volume);
     }
 
@@ -105,6 +158,20 @@ public class SoundManager : MonoBehaviour
         {
             return assignedClip;
         }
-        return Resources.Load<AudioClip>(resourcePath);
+        if (string.IsNullOrEmpty(resourcePath))
+        {
+            return null;
+        }
+        AudioClip cached;
+        if (clipCache.TryGetValue(resourcePath, out cached) && cached != null)
+        {
+            return cached;
+        }
+        AudioClip loaded = Resources.Load<AudioClip>(resourcePath);
+        if (loaded != null)
+        {
+            clipCache[resourcePath] = loaded;
+        }
+        return loaded;
     }
 }

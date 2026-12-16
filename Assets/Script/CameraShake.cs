@@ -13,6 +13,17 @@ public class CameraShake : MonoBehaviour
         defaultLocalRot = transform.localRotation;
     }
 
+    void OnDisable()
+    {
+        if (shakeCoroutine != null)
+        {
+            StopCoroutine(shakeCoroutine);
+            shakeCoroutine = null;
+        }
+        transform.localPosition = defaultLocalPos;
+        transform.localRotation = defaultLocalRot;
+    }
+
     public static void ShakeMain(float duration = 0.24f, float posMagnitude = 0.58f, float rotMagnitude = 7.0f)
     {
         Camera cam = Camera.main;
@@ -35,6 +46,10 @@ public class CameraShake : MonoBehaviour
 
     public void TriggerShake(float duration = 0.24f, float posMagnitude = 0.58f, float rotMagnitude = 7.0f)
     {
+        if (duration <= 0f)
+        {
+            return;
+        }
         if (shakeCoroutine != null)
         {
             StopCoroutine(shakeCoroutine);

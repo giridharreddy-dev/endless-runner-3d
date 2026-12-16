@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, "polish/**" ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-scripts-and-repo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build Unity scripts (C# 7.3, warnings as errors)
+        run: dotnet build Tests~/EndlessRunner.ScriptsCheck/EndlessRunner.ScriptsCheck.csproj -c Release
+
+      - name: Run unit and repository integrity tests
+        run: dotnet run --project Tests~/EndlessRunner.Tests/EndlessRunner.Tests.csproj -c Release

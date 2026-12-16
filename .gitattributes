@@ -1,0 +1,50 @@
+# Default text auto-normalization
+* text=auto
+
+# Code, config, docs, and web template files (LF line endings)
+*.cs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.ps1 text eol=crlf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.csproj text eol=lf
+
+# Unity YAML text-serialized assets (Force Text + UnityYAMLMerge)
+*.unity text eol=lf merge=unityyamlmerge
+*.prefab text eol=lf merge=unityyamlmerge
+*.mat text eol=lf merge=unityyamlmerge
+*.anim text eol=lf merge=unityyamlmerge
+*.controller text eol=lf merge=unityyamlmerge
+*.overrideController text eol=lf merge=unityyamlmerge
+*.physicMaterial text eol=lf merge=unityyamlmerge
+*.physicsMaterial2D text eol=lf merge=unityyamlmerge
+*.mixer text eol=lf merge=unityyamlmerge
+*.shader text eol=lf
+*.cginc text eol=lf
+*.meta text eol=lf
+*.asset text eol=lf merge=unityyamlmerge
+
+# Unity binary exceptions that share .asset extension
+*-[Tt]errain.asset binary
+*-[Nn]av[Mm]esh.asset binary
+*LightingData.asset binary
+
+# Binary media & model assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.tga binary
+*.psd binary
+*.ico binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.fbx binary
+*.obj binary
+*.ttf binary
+*.otf binary
+*.unitypackage binary

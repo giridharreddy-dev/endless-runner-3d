@@ -49,6 +49,11 @@ public class MobileActionButton : MonoBehaviour, IPointerDownHandler, IPointerUp
             return;
         }
 
+        if (Time.unscaledTime < lastAnyTouchTime)
+        {
+            lastAnyTouchTime = -10f;
+        }
+
         if (eventData.pointerId >= 0)
         {
             lastAnyTouchTime = Time.unscaledTime;

@@ -9,6 +9,7 @@ public class ObstacleSpawner : MonoBehaviour
     public float overlapCheckRadius = 1.5f;
 
     private float timer;
+    private readonly Collider[] overlapBuffer = new Collider[16];
 
     void Start()
     {
@@ -17,7 +18,8 @@ public class ObstacleSpawner : MonoBehaviour
 
     void Update()
     {
-        if (obstaclePrefabs == null || obstaclePrefabs.Length == 0 ||
+        if (Time.timeScale <= 0f ||
+            obstaclePrefabs == null || obstaclePrefabs.Length == 0 ||
             spawnPoints == null || spawnPoints.Length == 0)
         {
             return;
@@ -34,19 +36,29 @@ public class ObstacleSpawner : MonoBehaviour
     private void SpawnObstacle()
     {
         GameObject prefab = obstaclePrefabs[Random.Range(0, obstaclePrefabs.Length)];
+        if (prefab == null)
+        {
+            return;
+        }
+
         int startLane = Random.Range(0, spawnPoints.Length);
 
         for (int i = 0; i < spawnPoints.Length; i++)
         {
             int laneIndex = (startLane + i) % spawnPoints.Length;
             Transform lane = spawnPoints[laneIndex];
+            if (lane == null)
+            {
+                continue;
+            }
+
             Vector3 spawnPos = new Vector3(
                 lane.position.x,
                 prefab.transform.position.y,
                 lane.position.z
             );
 
-            if (!HasNearbyItem(spawnPos))
+            if (!HasNearbyItem(spawnPos, overlapCheckRadius, overlapBuffer))
             {
                 Instantiate(prefab, spawnPos, prefab.transform.rotation);
                 return;
@@ -54,12 +66,18 @@ public class ObstacleSpawner : MonoBehaviour
         }
     }
 
-    private bool HasNearbyItem(Vector3 position)
+    public static bool HasNearbyItem(Vector3 position, float radius, Collider[] buffer)
     {
-        Collider[] hits = Physics.OverlapSphere(position, overlapCheckRadius);
-        for (int i = 0; i < hits.Length; i++)
+        if (buffer == null || buffer.Length == 0)
         {
-            if (hits[i].CompareTag("Coin") || hits[i].CompareTag("Obstacle"))
+            return false;
+        }
+
+        int hitCount = Physics.OverlapSphereNonAlloc(position, radius, buffer);
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider hit = buffer[i];
+            if (hit != null && (hit.CompareTag("Coin") || hit.CompareTag("Obstacle")))
             {
                 return true;
             }

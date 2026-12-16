@@ -42,3 +42,11 @@ sysinfo.txt
 *.unitypackage
 .DS_Store
 Thumbs.db
+
+# Standalone verification & CI build outputs (Tests~/)
+!Tests~/**/*.csproj
+**/[Bb]in/
+**/[Oo]bj/
+[Tt]est[Rr]esults/
+.dotnet/
+*.log

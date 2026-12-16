@@ -1,33 +1,54 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Threading;
 using UnityEngine;
 
 public class CoinSwamp : MonoBehaviour
 {
     public GameObject coin;
     public Transform[] coinPos;
-    int coinWait = 50;
-    // Start is called before the first frame update
+    [SerializeField] private float spawnInterval = 0.85f;
+    [SerializeField] private float initialDelay = 0.6f;
+    [SerializeField] private float overlapCheckRadius = 1.2f;
+
+    private float timer;
+    private readonly Collider[] overlapBuffer = new Collider[16];
+
     void Start()
     {
-        
+        timer = initialDelay;
     }
 
-    // Update is called once per frame
     void Update()
     {
-        if (Time.timeScale <= 0f)
+        if (Time.timeScale <= 0f || coin == null || coinPos == null || coinPos.Length == 0)
         {
             return;
         }
-        if (coinWait == 0) {
-            Instantiate(coin, coinPos[Random.Range(0, 3)].position, Quaternion.identity);
-            coinWait = 50;
-        }
-        else
+
+        timer -= Time.deltaTime;
+        if (timer <= 0f)
         {
-            coinWait = coinWait - 1;
+            SpawnCoin();
+            timer = spawnInterval;
+        }
+    }
+
+    private void SpawnCoin()
+    {
+        int startLane = Random.Range(0, coinPos.Length);
+        for (int i = 0; i < coinPos.Length; i++)
+        {
+            int laneIndex = (startLane + i) % coinPos.Length;
+            Transform lane = coinPos[laneIndex];
+            if (lane == null)
+            {
+                continue;
+            }
+
+            Vector3 spawnPos = lane.position;
+            if (!ObstacleSpawner.HasNearbyItem(spawnPos, overlapCheckRadius, overlapBuffer))
+            {
+                Instantiate(coin, spawnPos, Quaternion.identity);
+                return;
+            }
         }
     }
 }

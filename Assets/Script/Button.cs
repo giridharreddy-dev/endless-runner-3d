@@ -1,12 +1,13 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class Button : MonoBehaviour
 {
     public void play()
     {
+        if (SceneTransition.IsTransitioning)
+        {
+            return;
+        }
         Time.timeScale = 1f;
         SoundManager.PlayResource("Audio/click");
         SceneTransition.Load("1", 0.10f);
@@ -14,18 +15,21 @@ public class Button : MonoBehaviour
 
     public void Right()
     {
-        if (transform.position.x == 0 || transform.position.x == -2)//if getkey then it will run continous to run once getkeydown
+        float nextX = Mathf.Clamp(Mathf.Round(transform.position.x / 2f) * 2f + 2f, -2f, 2f);
+        if (!Mathf.Approximately(nextX, transform.position.x))
         {
-            transform.position = new Vector3(transform.position.x + 2, 0, 0);
-        }
-        if (transform.position.x == 0 || transform.position.x == 2)//if getkey then it will run continous to run once getkeydown
-        {
-            transform.position = new Vector3(transform.position.x + 2, 0, 0);
+            Vector3 pos = transform.position;
+            pos.x = nextX;
+            transform.position = pos;
         }
     }
 
     public void Menu()
     {
+        if (SceneTransition.IsTransitioning)
+        {
+            return;
+        }
         Time.timeScale = 1f;
         SoundManager.PlayResource("Audio/click");
         SceneTransition.Load("Menu", 0.10f);

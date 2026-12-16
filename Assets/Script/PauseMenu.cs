@@ -31,8 +31,20 @@ public class PauseMenu : MonoBehaviour
         }
     }
 
+    void OnDestroy()
+    {
+        if (isPaused)
+        {
+            Time.timeScale = 1f;
+        }
+    }
+
     void Update()
     {
+        if (SceneTransition.IsTransitioning)
+        {
+            return;
+        }
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             TogglePause();
@@ -41,7 +53,7 @@ public class PauseMenu : MonoBehaviour
 
     public void TogglePause()
     {
-        if (player != null && player.HasEnded)
+        if (SceneTransition.IsTransitioning || (player != null && player.HasEnded))
         {
             return;
         }
@@ -50,7 +62,7 @@ public class PauseMenu : MonoBehaviour
 
     public void Pause()
     {
-        if (player != null && player.HasEnded)
+        if (SceneTransition.IsTransitioning || (player != null && player.HasEnded))
         {
             return;
         }
@@ -64,9 +76,16 @@ public class PauseMenu : MonoBehaviour
 
     public void GoToMenu()
     {
+        if (SceneTransition.IsTransitioning)
+        {
+            return;
+        }
         isPaused = false;
         SoundManager.PlayResource("Audio/click");
-        SceneTransition.Load("Menu", 0.10f);
+        SceneTransition.Load("Menu", 0.10f, delegate
+        {
+            Time.timeScale = 1f;
+        });
     }
 
     private void SetPaused(bool paused)

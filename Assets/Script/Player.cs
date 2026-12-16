@@ -61,6 +61,19 @@ public class Player : MonoBehaviour
         bamSound = SoundManager.LoadClip(bamSound, "Audio/bam");
         gameOverSound = SoundManager.LoadClip(gameOverSound, "Audio/gameover");
         winSound = SoundManager.LoadClip(winSound, "Audio/win");
+
+        if (scoreText != null)
+        {
+            scoreText.text = "Score: " + Score;
+        }
+    }
+
+    void OnDestroy()
+    {
+        if (Time.timeScale <= 0f && !SceneTransition.IsTransitioning)
+        {
+            Time.timeScale = 1f;
+        }
     }
 
     void Update()
@@ -123,7 +136,10 @@ public class Player : MonoBehaviour
 
         CancelRollIfActive();
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-        playerAnimator.SetTrigger("jump");
+        if (playerAnimator != null)
+        {
+            playerAnimator.SetTrigger("jump");
+        }
         SoundManager.Play(jumpSound);
     }
 
@@ -162,7 +178,10 @@ public class Player : MonoBehaviour
     private IEnumerator RollRoutine()
     {
         isRolling = true;
-        playerAnimator.SetTrigger("roll");
+        if (playerAnimator != null)
+        {
+            playerAnimator.SetTrigger("roll");
+        }
         SoundManager.Play(rollSound);
         ApplyRollCollider();
 
@@ -222,13 +241,14 @@ public class Player : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (hasEnded)
+        if (hasEnded || other == null)
         {
             return;
         }
 
         if (other.CompareTag("Coin"))
         {
+            other.enabled = false;
             Score += 1;
             if (scoreText != null)
             {
@@ -255,7 +275,7 @@ public class Player : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (!hasEnded && collision.gameObject.CompareTag("Obstacle"))
+        if (!hasEnded && collision != null && collision.gameObject != null && collision.gameObject.CompareTag("Obstacle"))
         {
             TriggerGameOver();
         }
@@ -263,6 +283,10 @@ public class Player : MonoBehaviour
 
     private void TriggerGameOver()
     {
+        if (hasEnded)
+        {
+            return;
+        }
         hasEnded = true;
         StartCoroutine(GameOverRoutine());
     }
@@ -273,6 +297,11 @@ public class Player : MonoBehaviour
         CameraShake.ShakeMain(0.24f, 0.58f, 7.0f);
         Time.timeScale = 0f;
         yield return new WaitForSecondsRealtime(0.14f);
+        if (SceneTransition.IsTransitioning)
+        {
+            Time.timeScale = 1f;
+            yield break;
+        }
         SceneTransition.Load("gameover", 0.11f, delegate
         {
             Time.timeScale = 1f;

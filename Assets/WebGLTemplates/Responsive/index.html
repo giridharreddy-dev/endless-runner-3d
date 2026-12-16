@@ -49,6 +49,18 @@
         for (var i = 0; i < mouseEvents.length; i++) {
           window.addEventListener(mouseEvents[i], blockCompatibilityMouse, true);
         }
+
+        window.addEventListener("contextmenu", function (e) {
+          if (isCanvasTarget(e.target) && e.cancelable) {
+            e.preventDefault();
+          }
+        }, true);
+
+        window.addEventListener("gesturestart", function (e) {
+          if (e.cancelable) {
+            e.preventDefault();
+          }
+        }, { passive: false });
       })();
     </script>
     <script>

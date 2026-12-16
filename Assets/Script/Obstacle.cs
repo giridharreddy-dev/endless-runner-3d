@@ -7,6 +7,11 @@ public class Obstacle : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale <= 0f)
+        {
+            return;
+        }
+
         transform.Translate(0f, 0f, -speed * Time.deltaTime, Space.World);
         if (transform.position.z < destroyZ)
         {

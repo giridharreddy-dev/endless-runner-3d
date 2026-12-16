@@ -31,9 +31,21 @@ A 3-lane 3D endless runner built with **Unity 2018.4.36f1** for desktop and mobi
 - `Assets/prefab/` — `Coin`, `LowObstacle`, `HighObstacle`, `TallObstacle`, and tree prefabs
 - `Assets/Resources/` — Sound effects (`Audio/`) and glass UI sprites (`UI/`)
 - `Assets/WebGLTemplates/Responsive/` — Responsive full-viewport WebGL template with touch/mouse deduplication
+- `Tests~/` — Isolated .NET verification harness (ignored by Unity via the `~` tilde folder convention) compiling all `Assets/Script/*.cs` under C# 7.3 with unit and `.meta` integrity tests
 - `ProjectSettings/` & `Packages/` — Unity `2018.4.36f1` configuration
 
 ## Opening in Unity
 1. Open **Unity Hub** / **Unity 2018.4.36f1** and add the repository folder.
 2. Open `Assets/Scenes/Menu.unity` (all build scenes are registered in `ProjectSettings/EditorBuildSettings.asset`).
 3. For WebGL exports, `PROJECT:Responsive` is already configured in `ProjectSettings/ProjectSettings.asset`.
+
+## Verification & CI
+- Build all Unity scripts with strict C# 7.3 and warnings-as-errors:
+  ```powershell
+  dotnet build Tests~/EndlessRunner.ScriptsCheck/EndlessRunner.ScriptsCheck.csproj -c Release
+  ```
+- Run the unit and repository integrity test suite:
+  ```powershell
+  dotnet run --project Tests~/EndlessRunner.Tests/EndlessRunner.Tests.csproj -c Release
+  ```
+- `.github/workflows/ci.yml` runs both checks on pushes and pull requests.
